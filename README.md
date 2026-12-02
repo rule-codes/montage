@@ -1,7 +1,5 @@
 # montage
 
-Private until the film packages are shown together.
-
 Use this package to cut a film on a tempo: scenes of so many beats, layers over them, and the hand-over from one scene to the next. It is a peer of swift-story's told film and sits on swift-film's core. `Montage.Film` is such a film: a `Film.Protocol` with a `Tempo`, whose `body` declares its scenes and whose `layers` lie over them. A film's scenes are laid on swift-timeline's `Timeline.Stack`, and its cut is swift-film's `Film.Cut`. What is a house's own comes in as a `Montage.House`: the look its scenes are drawn in, what one scene hands the next, and the sounds its cues name. A palette, faces and sounds are the house's, not this package's. A film's sound effects are laid with swift-signal: `cues(look:)` gives every cue at its second of the film, and `Signal.Bus.lay(_:sounding:)` lays them on a bus. Other packages' tests set a scene on a stage of its own with `Montage.Stage.alone` from `Montage Test Support`. The package has no default traits; it asks swift-film for its `Command` trait and swift-picture for its `CPU`, `Coder`, `Drawing`, `Metal`, `PNG` and `Store` traits.
 
 ## Laws
