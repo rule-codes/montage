@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/film", branch: "main", traits: ["Command"]),
         .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
-        .package(url: "https://github.com/rule-codes/motion-reel", branch: "main"),
+        .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Timeline"]),
         .package(url: "https://github.com/rule-codes/tempo", branch: "main"),
         .package(url: "https://github.com/rule-codes/signal", branch: "main"),
         .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
@@ -22,7 +22,7 @@ let package = Package(
             name: "Montage",
             dependencies: [
                 .product(name: "Film", package: "film"),
-                .product(name: "Motion Reel", package: "motion-reel"),
+                .product(name: "Motion Reel", package: "motion"),
                 .product(name: "Picture", package: "picture"),
                 .product(name: "Signal", package: "signal"),
                 .product(name: "Numeric", package: "numeric"),
