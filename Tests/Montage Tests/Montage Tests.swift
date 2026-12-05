@@ -81,7 +81,7 @@ struct `Montage Tests` {
     static func bar(_ frame: Ordinal, _ instant: Rational) -> Picture {
         let width = Double(Int(bitPattern: frame))
         let height = Double(instant) * 100
-        return [.fill(Picture.Plane.Path(Picture.Plane.Rectangle(llx: 0, lly: 0, urx: .init(width), ury: .init(height))), .solid(.black))]
+        return [.fill(Picture.Plane.Path(Picture.Plane.Rectangle(llx: 0, lly: 0, urx: .quantized(width), ury: .quantized(height))), .solid(.black))]
     }
 
     static func ratio(_ numerator: Int, _ denominator: Int) -> Rational {
