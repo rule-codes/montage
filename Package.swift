@@ -10,7 +10,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/film", branch: "main", traits: ["Command"]),
-        .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "Store"]),
+        .package(url: "https://github.com/rule-codes/picture", branch: "main", traits: ["CPU", "Coder", "Drawing", "Metal", "PNG", "FileCache"]),
         .package(url: "https://github.com/rule-codes/motion", branch: "main", traits: ["Timeline"]),
         .package(url: "https://github.com/rule-codes/tempo", branch: "main"),
         .package(url: "https://github.com/rule-codes/signal", branch: "main"),
