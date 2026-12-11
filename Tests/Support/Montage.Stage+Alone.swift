@@ -2,7 +2,6 @@ public import Montage
 public import Motion
 
 extension Montage.Stage {
-    /// The stage of `scene` in a film of it alone, or after `before`, at the scene's tempo, in `look` and `format`.
     public static func alone(
         _ scene: some Montage.Scene<House>,
         after before: (any Montage.Scene<House>)? = nil,

@@ -9,7 +9,6 @@ import Timeline
 
 @Suite
 struct `Montage Tests` {
-    /// A house whose look, hand-over and sounds are words.
     enum House: Montage.House {
         typealias Look = Swift.String
         typealias Handing = Swift.String
@@ -18,8 +17,6 @@ struct `Montage Tests` {
 
     typealias Moment = Timeline.Stack<any Montage.Scene<House>>.Moment
 
-    /// A scene that draws a bar as wide as the film's frame and as tall as its own instant in hundredths of a second,
-    /// hands on its name and the look, and sounds its name at its start.
     struct Bar: Montage.Scene {
         typealias House = `Montage Tests`.House
 
@@ -36,8 +33,6 @@ struct `Montage Tests` {
         func handing(on stage: Montage.Stage<House>) -> Swift.String? { name + " in " + stage.look }
     }
 
-    /// A layer from the start of one scene to the film's end that draws a bar as wide as the film's instant in
-    /// hundredths of a second.
     struct Over: Montage.Layer {
         typealias House = `Montage Tests`.House
 
@@ -59,7 +54,6 @@ struct `Montage Tests` {
         }
     }
 
-    /// Three scenes of one, two and three beats at 128 a minute, so no cut falls on a frame of thirty a second.
     struct Show: Montage.Film {
         var format: Motion.Format { Motion.Format(width: 4, height: 4, rate: .thirty) }
         var tempo: Tempo { Tempo.minute(128) }
@@ -236,7 +230,6 @@ struct `Montage Tests` {
         #expect(cues.map(\.instant) == [.zero, Self.ratio(14, 30), Self.ratio(42, 30)])
     }
 
-    /// One tick of one channel, the sound of every cue.
     static func click(_ index: Ordinal, _ cue: Montage.Cue<Swift.String>) throws(Signal<Float>.Error) -> Signal<Float> {
         try Signal(rate: .thirty, channels: [[1]])
     }

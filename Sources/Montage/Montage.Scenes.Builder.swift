@@ -1,5 +1,4 @@
 extension Montage.Scenes {
-    /// Collects a film's scenes in order: a scene, or a script's scenes in place.
     @resultBuilder
     public enum Builder {
         public static func buildExpression(_ scene: some Montage.Scene<House>) -> [any Montage.Scene<House>] { [scene] }

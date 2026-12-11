@@ -1,7 +1,6 @@
 public import Motion_Reel
 
 extension Montage {
-    /// A scene with its name, length or sounds changed; everything else is the scene's own.
     public struct Changed<House: Montage.House>: Montage.Scene {
         public let scene: any Montage.Scene<House>
         public let name: Swift.String

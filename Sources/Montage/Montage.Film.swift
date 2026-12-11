@@ -1,19 +1,14 @@
 public import Motion_Reel
 
 extension Montage {
-    /// A film cut on a tempo: a type whose `body` declares its scenes in order, with the layers laid over them and the
-    /// beat it is cut to.
     public protocol Film<House>: Film::Film.`Protocol`, Sendable {
         associatedtype House: Montage.House
         associatedtype Body: Montage.Script<House>
 
-        /// The film's beat.
         var tempo: Tempo { get }
 
-        /// The film's scenes, in order.
         @Montage.Scenes<House>.Builder var body: Body { get }
 
-        /// What lies over the scenes.
         @Montage.Layers<House>.Builder var layers: Montage.Layers<House> { get }
     }
 }
@@ -21,20 +16,16 @@ extension Montage {
 extension Montage.Film {
     public var layers: Montage.Layers<House> { Montage.Layers() }
 
-    /// The film's scenes laid end to end on its tempo, each cut on whole frames of its format.
     public var scenes: Timeline.Stack<any Montage.Scene<House>> {
         body.laid(on: tempo).snapped(to: format.rate)
     }
 
-    /// The stage of the scene at `index` of `scenes`, in `look`.
     public func stage(_ index: Ordinal, of scenes: Timeline.Stack<any Montage.Scene<House>>, look: House.Look) -> Montage.Stage<House> {
         Montage.Stage(look: look, format: format, tempo: tempo, scenes: scenes, index: index)
     }
 }
 
 extension Montage.Film {
-    /// What is heard in the film in `look`: each scene's cues on its stage, scene by scene, each at its second of the
-    /// film.
     public func cues(look: House.Look) -> [Montage.Cue<House.Effect>] {
         let scenes = scenes
         return scenes.layers.indices.flatMap { index in
@@ -49,10 +40,6 @@ extension Montage.Film {
 }
 
 extension Montage.Film {
-    /// The film in `look` over `ground`, as a cut: its scenes the parts, each named by its name and drawn from the
-    /// moments of `scenes`, and its layers over their spans, each drawn from the moments of its own; every picture is
-    /// passed through `staging`. The proofs are each scene's by its name and an overview of each layer's frames by the
-    /// layer's name. A layer the film has no place for is left out.
     public func cut(
         look: House.Look,
         over ground: Picture::Picture.Color = .black,

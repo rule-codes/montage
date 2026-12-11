@@ -1,5 +1,4 @@
 extension Montage.Layers {
-    /// Collects a film's layers in order.
     @resultBuilder
     public enum Builder {
         public static func buildExpression(_ layer: some Montage.Layer<House>) -> [any Montage.Layer<House>] { [layer] }
