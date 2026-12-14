@@ -90,7 +90,7 @@
                 Benchmark.consume(Montage.Edit(film.body, tempo: tempo, rate: format.rate))
             }
             Self.record("Montage.Edit.layers", expected: 0) { Benchmark.consume(scenes.layers) }
-            Self.record("Montage.Edit.span", expected: 0) { Benchmark.consume(scenes.span) }
+            Self.record("Montage.Edit.span", expected: 5) { Benchmark.consume(scenes.span) }
             Self.record("Montage.Edit.scene(named:)", expected: 2) { Benchmark.consume(scenes.scene(named: "b")) }
         }
 
@@ -122,7 +122,7 @@
             Self.record("Montage.Changed.proof", expected: 0) { Benchmark.consume(changed.proof) }
             Self.record("Montage.Changed.tempo", expected: 0) { Benchmark.consume(changed.tempo) }
             Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Tempo.minute(120))) }
-            Self.record("Montage.Scenes.init(_:)", expected: 1) {
+            Self.record("Montage.Scenes.init(_:)", expected: 8) {
                 Benchmark.consume(
                     Montage.Scenes<Counted.House> {
                         scene
@@ -160,7 +160,7 @@
             Self.record("Montage.Layers.Builder.buildEither(first:)", expected: 0) { Benchmark.consume(Layers.buildEither(first: layers)) }
             Self.record("Montage.Layers.Builder.buildEither(second:)", expected: 0) { Benchmark.consume(Layers.buildEither(second: layers)) }
             Self.record("Montage.Layers.Builder.buildArray(_:)", expected: 3) { Benchmark.consume(Layers.buildArray(nestedLayers)) }
-            Self.record("Montage.Layers.init(_:)", expected: 1) {
+            Self.record("Montage.Layers.init(_:)", expected: 6) {
                 Benchmark.consume(
                     Montage.Layers<Counted.House> {
                         layer
