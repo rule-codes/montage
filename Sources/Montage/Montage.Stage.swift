@@ -6,11 +6,11 @@ extension Montage {
         public var format: Motion.Format
         public var tempo: Tempo
 
-        public var scenes: Timeline.Stack<any Montage.Scene<House>>
+        public var scenes: Montage.Edit<House>
 
         public var index: Ordinal
 
-        public init(look: House.Look, format: Motion.Format, tempo: Tempo, scenes: Timeline.Stack<any Montage.Scene<House>>, index: Ordinal) {
+        public init(look: House.Look, format: Motion.Format, tempo: Tempo, scenes: Montage.Edit<House>, index: Ordinal) {
             self.look = look
             self.format = format
             self.tempo = tempo
@@ -33,11 +33,11 @@ extension Montage.Stage {
         Timeline.Stack.Moment(content: scene, age: rate.centre(of: Integer(Int(bitPattern: frame))), lifetime: layer.lifetime)
     }
 
-    public func frame(of moment: Timeline.Stack<any Montage.Scene<House>>.Moment) -> Ordinal {
+    public func frame<Content>(of moment: Timeline.Stack<Content>.Moment) -> Ordinal {
         Self.ordinal(rate.index(at: moment.lifetime.lowerBound + moment.age))
     }
 
-    public func instant(of moment: Timeline.Stack<any Montage.Scene<House>>.Moment) -> Rational {
+    public func instant<Content>(of moment: Timeline.Stack<Content>.Moment) -> Rational {
         scene.tempo.instant(at: tempo.position(at: moment.age))
     }
 

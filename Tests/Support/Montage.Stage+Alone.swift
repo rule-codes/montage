@@ -8,13 +8,17 @@ extension Montage.Stage {
         look: House.Look,
         format: Motion.Format = .wide
     ) -> Self {
-        let scenes: [any Montage.Scene<House>] = (before.map { [$0] } ?? []) + [scene]
+        var script = Montage.Scenes<House>()
+        if let before {
+            script.scenes.append(before)
+        }
+        script.scenes.append(scene)
         return Self(
             look: look,
             format: format,
             tempo: scene.tempo,
-            scenes: Montage.Scenes(scenes).laid(on: scene.tempo).snapped(to: format.rate),
-            index: Ordinal(UInt(scenes.indices.last ?? 0))
+            scenes: Montage.Edit(script, tempo: scene.tempo, rate: format.rate),
+            index: Ordinal(UInt(script.scenes.indices.last ?? 0))
         )
     }
 }

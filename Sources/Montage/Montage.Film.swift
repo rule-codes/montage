@@ -16,11 +16,11 @@ extension Montage {
 extension Montage.Film {
     public var layers: Montage.Layers<House> { Montage.Layers() }
 
-    public var scenes: Timeline.Stack<any Montage.Scene<House>> {
-        body.laid(on: tempo).snapped(to: format.rate)
+    public var scenes: Montage.Edit<House> {
+        Montage.Edit(body, tempo: tempo, rate: format.rate)
     }
 
-    public func stage(_ index: Ordinal, of scenes: Timeline.Stack<any Montage.Scene<House>>, look: House.Look) -> Montage.Stage<House> {
+    public func stage(_ index: Ordinal, of scenes: Montage.Edit<House>, look: House.Look) -> Montage.Stage<House> {
         Montage.Stage(look: look, format: format, tempo: tempo, scenes: scenes, index: index)
     }
 }

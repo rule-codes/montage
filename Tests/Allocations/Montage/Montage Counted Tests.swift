@@ -33,11 +33,11 @@
 
                 var name = "over"
 
-                func span(in scenes: Timeline.Stack<any Montage.Scene<House>>) -> Range<Rational>? { scenes.span }
+                func span(in scenes: Montage.Edit<House>) -> Range<Rational>? { scenes.span }
 
                 func drawing(
                     look: Swift.String,
-                    over scenes: Timeline.Stack<any Montage.Scene<House>>,
+                    over scenes: Montage.Edit<House>,
                     tempo: Tempo,
                     format: Motion.Format
                 ) throws(Typesetting.Error) -> @Sendable (Timeline.Stack<any Montage.Layer<House>>.Moment) -> Picture {
@@ -86,9 +86,12 @@
             Self.record("Montage.Stage.frame(of:)", expected: 35) { Benchmark.consume(stage.frame(of: moment)) }
             Self.record("Montage.Stage.instant(of:)", expected: 36) { Benchmark.consume(stage.instant(of: moment)) }
             Self.record("Montage.Stage.second(_:)", expected: 44) { Benchmark.consume(stage.second(one)) }
-            Self.record("Timeline.Stack.scene(named:)", expected: 2) {
-                Benchmark.consume(scenes.scene(named: "b") as Timeline.Layer<any Montage.Scene<Counted.House>>?)
+            Self.record("Montage.Edit.init(_:tempo:rate:)", expected: 311) {
+                Benchmark.consume(Montage.Edit(film.body, tempo: tempo, rate: format.rate))
             }
+            Self.record("Montage.Edit.layers", expected: 0) { Benchmark.consume(scenes.layers) }
+            Self.record("Montage.Edit.span", expected: 0) { Benchmark.consume(scenes.span) }
+            Self.record("Montage.Edit.scene(named:)", expected: 2) { Benchmark.consume(scenes.scene(named: "b")) }
         }
 
         @Test
@@ -100,8 +103,10 @@
             let one: Rational = 1
             let cue = Montage.Cue("a", at: .zero, gain: 1)
             let cues = [cue, cue]
-            let scripted: [any Montage.Scene<Counted.House>] = [scene, scene]
-            let script = Montage.Scenes(scripted)
+            let script = Montage.Scenes<Counted.House> {
+                scene
+                scene
+            }
             Self.record("Montage.Scene.cues(on:)", expected: 0) { Benchmark.consume(scene.cues(on: stage)) }
             Self.record("Montage.Scene.handing(on:)", expected: 0) { Benchmark.consume(scene.handing(on: stage)) }
             Self.record("Montage.Scene.proof", expected: 0) { Benchmark.consume(scene.proof) }
@@ -112,12 +117,19 @@
             Self.record("Montage.Scene.with(_:_:)", expected: 0) { Benchmark.consume(scene.with(\.name, "y")) }
             Self.record("Montage.Scene.hearing(_:)", expected: 1) { Benchmark.consume(scene.hearing(cue)) }
             Self.record("Montage.Changed.cues(on:)", expected: 0) { Benchmark.consume(changed.cues(on: stage)) }
-            Self.record("Montage.Changed.drawing(on:)", expected: 1) { Benchmark.consume(try? changed.drawing(on: stage)) }
+            Self.record("Montage.Changed.drawing(on:)", expected: 1) { do throws(Typesetting.Error) { Benchmark.consume(try changed.drawing(on: stage)) } catch { Benchmark.consume(error) } }
             Self.record("Montage.Changed.handing(on:)", expected: 0) { Benchmark.consume(changed.handing(on: stage)) }
             Self.record("Montage.Changed.proof", expected: 0) { Benchmark.consume(changed.proof) }
             Self.record("Montage.Changed.tempo", expected: 0) { Benchmark.consume(changed.tempo) }
             Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Tempo.minute(120))) }
-            Self.record("Montage.Scenes.init(_:)", expected: 0) { Benchmark.consume(Montage.Scenes(scripted)) }
+            Self.record("Montage.Scenes.init(_:)", expected: 1) {
+                Benchmark.consume(
+                    Montage.Scenes<Counted.House> {
+                        scene
+                        scene
+                    }
+                )
+            }
             Self.record("Montage.Cue.init(_:at:gain:pan:)", expected: 1) {
                 Benchmark.consume(Montage.Cue("a", at: .zero, gain: 1, pan: .middle))
             }
@@ -130,10 +142,16 @@
             typealias Layers = Montage.Layers<Counted.House>.Builder
             typealias Scenes = Montage.Scenes<Counted.House>.Builder
             let layer = Counted.Layer()
-            let layers: [any Montage.Layer<Counted.House>] = [layer, layer]
+            let layers = Montage.Layers<Counted.House> {
+                layer
+                layer
+            }
             let scene = Counted.Scene(name: "a", beats: 1)
-            let scenes: [any Montage.Scene<Counted.House>] = [scene, scene]
-            let script = Montage.Scenes(scenes)
+            let scenes = Montage.Scenes<Counted.House> {
+                scene
+                scene
+            }
+            let script = scenes
             let nestedLayers = [layers, layers]
             let nestedScenes = [scenes, scenes]
             Self.record("Montage.Layers.Builder.buildExpression(_:)", expected: 1) { Benchmark.consume(Layers.buildExpression(layer)) }
@@ -142,8 +160,14 @@
             Self.record("Montage.Layers.Builder.buildEither(first:)", expected: 0) { Benchmark.consume(Layers.buildEither(first: layers)) }
             Self.record("Montage.Layers.Builder.buildEither(second:)", expected: 0) { Benchmark.consume(Layers.buildEither(second: layers)) }
             Self.record("Montage.Layers.Builder.buildArray(_:)", expected: 3) { Benchmark.consume(Layers.buildArray(nestedLayers)) }
-            Self.record("Montage.Layers.Builder.buildFinalResult(_:)", expected: 0) { Benchmark.consume(Layers.buildFinalResult(layers)) }
-            Self.record("Montage.Layers.init(_:)", expected: 0) { Benchmark.consume(Montage.Layers(layers)) }
+            Self.record("Montage.Layers.init(_:)", expected: 1) {
+                Benchmark.consume(
+                    Montage.Layers<Counted.House> {
+                        layer
+                        layer
+                    }
+                )
+            }
             Self.record("Montage.Scenes.Builder.buildExpression(_:)", expected: 2) { Benchmark.consume(Scenes.buildExpression(scene)) }
             Self.record("Montage.Scenes.Builder.buildExpression(_:)", expected: 0) { Benchmark.consume(Scenes.buildExpression(script)) }
             Self.record("Montage.Scenes.Builder.buildBlock(_:)", expected: 4) { Benchmark.consume(Scenes.buildBlock(scenes, scenes)) }
@@ -151,15 +175,22 @@
             Self.record("Montage.Scenes.Builder.buildEither(first:)", expected: 0) { Benchmark.consume(Scenes.buildEither(first: scenes)) }
             Self.record("Montage.Scenes.Builder.buildEither(second:)", expected: 0) { Benchmark.consume(Scenes.buildEither(second: scenes)) }
             Self.record("Montage.Scenes.Builder.buildArray(_:)", expected: 3) { Benchmark.consume(Scenes.buildArray(nestedScenes)) }
-            Self.record("Montage.Scenes.Builder.buildFinalResult(_:)", expected: 0) { Benchmark.consume(Scenes.buildFinalResult(scenes)) }
         }
 
         @Test
         func `Montage bus calls`() {
-            let rate = try? Rate(Integer(1000))
             let cue = Montage.Cue("a", at: .zero, gain: 1)
             let cues = [cue, cue]
-            guard let rate, let click = try? Signal<Float>(rate: rate, channels: [[1, 1]]) else { return }
+            let rate: Rate
+            let click: Signal<Float>
+            do throws(Rate.Error) { rate = try Rate(Integer(1000)) } catch {
+                Issue.record(error)
+                return
+            }
+            do throws(Signal<Float>.Error) { click = try Signal<Float>(rate: rate, channels: [[1, 1]]) } catch {
+                Issue.record(error)
+                return
+            }
             var bus = Signal<Float>.Bus(rate: rate, count: 10)
             Self.record("Signal.Bus.lay(_:sounding:)", expected: 46) {
                 bus.lay(cues) { _, _ in click }

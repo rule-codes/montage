@@ -39,14 +39,14 @@ struct `Montage Tests` {
         var name = "over"
         var from: Swift.String
 
-        func span(in scenes: Timeline.Stack<any Montage.Scene<House>>) -> Range<Rational>? {
+        func span(in scenes: Montage.Edit<House>) -> Range<Rational>? {
             guard let first = scenes.layers.first(where: { $0.content.name == from }), let end = scenes.span?.upperBound else { return nil }
             return first.lifetime.lowerBound..<end
         }
 
         func drawing(
             look: Swift.String,
-            over scenes: Timeline.Stack<any Montage.Scene<House>>,
+            over scenes: Montage.Edit<House>,
             tempo: Tempo,
             format: Motion.Format
         ) throws(Typesetting.Error) -> @Sendable (Timeline.Stack<any Montage.Layer<House>>.Moment) -> Picture {
@@ -63,7 +63,7 @@ struct `Montage Tests` {
             Bar(name: "a", beats: 1)
             Bar(name: "b", beats: 2)
             if !short {
-                Montage.Scenes([Bar(name: "c", beats: 3)])
+                Montage.Scenes(Bar(name: "c", beats: 3))
             }
         }
 

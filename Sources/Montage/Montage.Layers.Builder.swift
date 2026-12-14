@@ -1,25 +1,23 @@
 extension Montage.Layers {
     @resultBuilder
     public enum Builder {
-        public static func buildExpression(_ layer: some Montage.Layer<House>) -> [any Montage.Layer<House>] { [layer] }
+        public static func buildExpression(_ layer: some Montage.Layer<House>) -> Montage.Layers<House> { Montage.Layers(layer) }
 
-        public static func buildBlock(_ layers: [any Montage.Layer<House>]...) -> [any Montage.Layer<House>] { joined(layers) }
+        public static func buildBlock(_ parts: Montage.Layers<House>...) -> Montage.Layers<House> { joined(parts) }
 
-        public static func buildOptional(_ layers: [any Montage.Layer<House>]?) -> [any Montage.Layer<House>] { layers ?? [] }
+        public static func buildOptional(_ part: Montage.Layers<House>?) -> Montage.Layers<House> { part ?? Montage.Layers() }
 
-        public static func buildEither(first layers: [any Montage.Layer<House>]) -> [any Montage.Layer<House>] { layers }
+        public static func buildEither(first part: Montage.Layers<House>) -> Montage.Layers<House> { part }
 
-        public static func buildEither(second layers: [any Montage.Layer<House>]) -> [any Montage.Layer<House>] { layers }
+        public static func buildEither(second part: Montage.Layers<House>) -> Montage.Layers<House> { part }
 
-        public static func buildArray(_ layers: [[any Montage.Layer<House>]]) -> [any Montage.Layer<House>] { joined(layers) }
+        public static func buildArray(_ parts: [Montage.Layers<House>]) -> Montage.Layers<House> { joined(parts) }
 
-        public static func buildFinalResult(_ layers: [any Montage.Layer<House>]) -> Montage.Layers<House> { Montage.Layers(layers) }
-
-        static func joined(_ parts: [[any Montage.Layer<House>]]) -> [any Montage.Layer<House>] {
-            var joined: [any Montage.Layer<House>] = []
-            joined.reserveCapacity(parts.reduce(0) { $0 + $1.count })
+        static func joined(_ parts: [Montage.Layers<House>]) -> Montage.Layers<House> {
+            var joined = Montage.Layers<House>()
+            joined.layers.reserveCapacity(parts.reduce(0) { $0 + $1.layers.count })
             for part in parts {
-                joined.append(contentsOf: part)
+                joined.layers.append(contentsOf: part.layers)
             }
             return joined
         }

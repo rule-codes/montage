@@ -7,11 +7,11 @@ extension Montage {
 
         var name: Swift.String { get }
 
-        func span(in scenes: Timeline.Stack<any Montage.Scene<House>>) -> Range<Rational>?
+        func span(in scenes: Montage.Edit<House>) -> Range<Rational>?
 
         func drawing(
             look: House.Look,
-            over scenes: Timeline.Stack<any Montage.Scene<House>>,
+            over scenes: Montage.Edit<House>,
             tempo: Tempo,
             format: Motion.Format
         ) throws(Typesetting.Error) -> @Sendable (Timeline.Stack<any Montage.Layer<House>>.Moment) -> Picture
