@@ -262,3 +262,112 @@ struct `Montage Tests` {
         }
     }
 }
+
+extension `Montage Tests` {
+    struct Plain: Montage.Scene {
+        typealias House = `Montage Tests`.House
+
+        var name: Swift.String
+        var beats: Rational
+        var tempo = Tempo.minute(120)
+        var proven: Ordinal = 0
+
+        func drawing(on stage: Montage.Stage<House>) throws(Typesetting.Error) -> @Sendable (Moment) -> Picture {
+            { moment in `Montage Tests`.bar(stage.frame(of: moment), stage.instant(of: moment)) }
+        }
+
+        var proof: Motion.Reel<Swift.String>.Proof? { .overview(of: [proven]) }
+    }
+
+    struct Branching: Montage.Film {
+        var format: Motion.Format { Motion.Format(width: 4, height: 4, rate: .thirty) }
+        var tempo: Tempo { Tempo.minute(120) }
+        var first: Bool
+        var extra: Bool
+
+        var body: some Montage.Script<House> {
+            if first {
+                Plain(name: "first", beats: 1)
+            } else {
+                Plain(name: "second", beats: 1)
+            }
+            for index in 0..<2 {
+                Plain(name: "looped \(index)", beats: 1)
+            }
+        }
+
+        var layers: Montage.Layers<House> {
+            if first {
+                Over(name: "one", from: "first")
+            } else {
+                Over(name: "other", from: "second")
+            }
+            if extra {
+                Over(name: "extra", from: "looped 0")
+            }
+            for index in 0..<2 {
+                Over(name: "each \(index)", from: "looped \(index)")
+            }
+        }
+    }
+
+    @Test
+    func `a script and its layers may choose and repeat`() {
+        let chosen = Branching(first: true, extra: true)
+        #expect(chosen.scenes.layers.map(\.content.name) == ["first", "looped 0", "looped 1"])
+        #expect(chosen.layers.layers.map(\.name) == ["one", "extra", "each 0", "each 1"])
+        let otherwise = Branching(first: false, extra: false)
+        #expect(otherwise.scenes.layers.map(\.content.name) == ["second", "looped 0", "looped 1"])
+        #expect(otherwise.layers.layers.map(\.name) == ["other", "each 0", "each 1"])
+    }
+
+    @Test
+    func `scenes and layers can be built apart from a film`() {
+        let scenes = Montage.Scenes<House> {
+            Plain(name: "a", beats: 1)
+            Plain(name: "b", beats: 1)
+        }
+        let layers = Montage.Layers<House> {
+            Over(name: "one", from: "a")
+        }
+        #expect(scenes.scenes.map(\.name) == ["a", "b"])
+        #expect(layers.layers.map(\.name) == ["one"])
+    }
+
+    @Test
+    func `a scene that says nothing about sound or what it leaves has no cues and hands nothing on`() {
+        let stage = Self.stage(0)
+        let plain = Plain(name: "a", beats: 1)
+        #expect(plain.cues(on: stage).isEmpty)
+        #expect(plain.handing(on: stage) == nil)
+    }
+
+    @Test
+    func `a changed scene keeps the tempo and the drawing of the scene`() throws {
+        let stage = Self.stage(0)
+        let changed = Plain(name: "a", beats: 1).named("z")
+        #expect(changed.tempo == Tempo.minute(120))
+        let moment = Moment(content: stage.scene, age: Rate.thirty.centre(of: 1), lifetime: stage.layer.lifetime)
+        let drawn = try changed.drawing(on: stage)(moment)
+        #expect(drawn == (try Plain(name: "a", beats: 1).drawing(on: stage)(moment)))
+    }
+
+    @Test
+    func `a scene's proof is the cut's proof for its part`() {
+        let cut = Branching(first: true, extra: false).cut(look: "ink")
+        #expect(cut.proofs.parts["first"] == .overview(of: [0]))
+    }
+
+    @Test
+    func `the first of two scenes of one name gives the part its proof`() {
+        struct Twice: Montage.Film {
+            var format: Motion.Format { Motion.Format(width: 4, height: 4, rate: .thirty) }
+            var tempo: Tempo { Tempo.minute(120) }
+            var body: some Montage.Script<House> {
+                Plain(name: "a", beats: 1, proven: 0)
+                Plain(name: "a", beats: 1, proven: 1)
+            }
+        }
+        #expect(Twice().cut(look: "ink").proofs.parts["a"] == .overview(of: [0]))
+    }
+}
