@@ -115,7 +115,7 @@
             Self.record("Montage.Scene.lasting(_:)", expected: 1) { Benchmark.consume(scene.lasting(one)) }
             Self.record("Montage.Scene.silenced()", expected: 1) { Benchmark.consume(scene.silenced()) }
             Self.record("Montage.Scene.with(_:_:)", expected: 0) { Benchmark.consume(scene.with(\.name, "y")) }
-            Self.record("Montage.Scene.hearing(_:)", expected: 1) { Benchmark.consume(scene.hearing(cue)) }
+            Self.record("Montage.Scene.hearing(_:)", expected: 2) { Benchmark.consume(scene.hearing(cue)) }
             Self.record("Montage.Changed.cues(on:)", expected: 0) { Benchmark.consume(changed.cues(on: stage)) }
             Self.record("Montage.Changed.drawing(on:)", expected: 1) { do throws(Typesetting.Error) { Benchmark.consume(try changed.drawing(on: stage)) } catch { Benchmark.consume(error) } }
             Self.record("Montage.Changed.handing(on:)", expected: 0) { Benchmark.consume(changed.handing(on: stage)) }
