@@ -1,6 +1,8 @@
 public import Motion
+import Product_Macro
 
 extension Montage {
+    @Memberwise
     public struct Stage<House: Montage.House>: Sendable {
         public var look: House.Look
         public var format: Motion.Format
@@ -9,14 +11,6 @@ extension Montage {
         public var scenes: Montage.Edit<House>
 
         public var index: Ordinal
-
-        public init(look: House.Look, format: Motion.Format, tempo: Tempo, scenes: Montage.Edit<House>, index: Ordinal) {
-            self.look = look
-            self.format = format
-            self.tempo = tempo
-            self.scenes = scenes
-            self.index = index
-        }
     }
 }
 
