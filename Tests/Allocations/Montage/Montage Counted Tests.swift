@@ -122,7 +122,11 @@
             Self.record("Montage.Changed.proof", expected: 0) { Benchmark.consume(changed.proof) }
             Self.record("Montage.Changed.tempo", expected: 0) { Benchmark.consume(changed.tempo) }
             Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Tempo.minute(120))) }
-            Self.record("Montage.Scenes.init(_:)", expected: 8) {
+            Self.record("Montage.Scenes.init()", expected: 0) { Benchmark.consume(Montage.Scenes<Counted.House>()) }
+            Self.record("Montage.Scenes.init(_: some Montage.Scene<House>)", expected: 2) {
+                Benchmark.consume(Montage.Scenes<Counted.House>(scene))
+            }
+            Self.record("Montage.Scenes.init(_: () -> Montage.Scenes<House>)", expected: 8) {
                 Benchmark.consume(
                     Montage.Scenes<Counted.House> {
                         scene
@@ -160,7 +164,11 @@
             Self.record("Montage.Layers.Builder.buildEither(first:)", expected: 0) { Benchmark.consume(Layers.buildEither(first: layers)) }
             Self.record("Montage.Layers.Builder.buildEither(second:)", expected: 0) { Benchmark.consume(Layers.buildEither(second: layers)) }
             Self.record("Montage.Layers.Builder.buildArray(_:)", expected: 3) { Benchmark.consume(Layers.buildArray(nestedLayers)) }
-            Self.record("Montage.Layers.init(_:)", expected: 6) {
+            Self.record("Montage.Layers.init()", expected: 0) { Benchmark.consume(Montage.Layers<Counted.House>()) }
+            Self.record("Montage.Layers.init(_: some Montage.Layer<House>)", expected: 1) {
+                Benchmark.consume(Montage.Layers<Counted.House>(layer))
+            }
+            Self.record("Montage.Layers.init(_: () -> Montage.Layers<House>)", expected: 6) {
                 Benchmark.consume(
                     Montage.Layers<Counted.House> {
                         layer
@@ -168,8 +176,8 @@
                     }
                 )
             }
-            Self.record("Montage.Scenes.Builder.buildExpression(_:)", expected: 2) { Benchmark.consume(Scenes.buildExpression(scene)) }
-            Self.record("Montage.Scenes.Builder.buildExpression(_:)", expected: 0) { Benchmark.consume(Scenes.buildExpression(script)) }
+            Self.record("Montage.Scenes.Builder.buildExpression(_: some Montage.Scene<House>)", expected: 2) { Benchmark.consume(Scenes.buildExpression(scene)) }
+            Self.record("Montage.Scenes.Builder.buildExpression(_: some Montage.Script<House>)", expected: 0) { Benchmark.consume(Scenes.buildExpression(script)) }
             Self.record("Montage.Scenes.Builder.buildBlock(_:)", expected: 4) { Benchmark.consume(Scenes.buildBlock(scenes, scenes)) }
             Self.record("Montage.Scenes.Builder.buildOptional(_:)", expected: 0) { Benchmark.consume(Scenes.buildOptional(scenes)) }
             Self.record("Montage.Scenes.Builder.buildEither(first:)", expected: 0) { Benchmark.consume(Scenes.buildEither(first: scenes)) }
