@@ -20,9 +20,8 @@ extension Montage.Scenes {
         public static func buildArray(_ parts: [Montage.Scenes<House>]) -> Montage.Scenes<House> { joined(parts) }
 
         static func joined(_ parts: [Montage.Scenes<House>]) -> Montage.Scenes<House> {
-            var joined = Montage.Scenes<House>()
-            joined.scenes.reserveCapacity(parts.reduce(0) { $0 + $1.scenes.count })
-            for part in parts {
+            guard var joined = parts.first else { return Montage.Scenes() }
+            for part in parts.dropFirst() {
                 joined.scenes.append(contentsOf: part.scenes)
             }
             return joined

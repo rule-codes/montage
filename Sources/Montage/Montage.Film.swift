@@ -17,20 +17,18 @@ extension Montage.Film {
     public var layers: Montage.Layers<House> { Montage.Layers() }
 
     public var scenes: Montage.Edit<House> {
-        Montage.Edit(body, tempo: tempo, rate: format.rate)
+        get throws(Montage.Error) { try Montage.Edit(body, tempo: tempo, rate: format.rate) }
     }
 
-    public func stage(_ index: Ordinal, of scenes: Montage.Edit<House>, look: House.Look) -> Montage.Stage<House> {
-        Montage.Stage(look: look, format: format, tempo: tempo, scenes: scenes, index: index)
+    public func stage(_ index: Ordinal, of scenes: Montage.Edit<House>, look: House.Look) throws(Montage.Error) -> Montage.Stage<House> {
+        try Montage.Stage(look: look, format: format, tempo: tempo, scenes: scenes, index: index)
     }
 }
 
 extension Montage.Film {
-    public func cues(look: House.Look) -> [Montage.Cue<House.Effect>] {
-        let scenes = scenes
-        return scenes.layers.indices.flatMap { index in
-            let stage = self.stage(Ordinal(UInt(index)), of: scenes, look: look)
-            return stage.scene.cues(on: stage).map { cue in
+    public func cues(look: House.Look) throws(Montage.Error) -> [Montage.Cue<House.Effect>] {
+        try scenes.stages(look: look, format: format, tempo: tempo).flatMap { stage in
+            stage.scene.cues(on: stage).map { cue in
                 var cue = cue
                 cue.instant = stage.second(cue.instant)
                 return cue
@@ -44,12 +42,11 @@ extension Montage.Film {
         look: House.Look,
         over ground: Picture::Picture.Color = .black,
         staging: @escaping @Sendable (Picture::Picture) -> Picture::Picture = { $0 }
-    ) -> Film::Film.Cut<Swift.String> {
-        let scenes = scenes
+    ) throws(Montage.Error) -> Film::Film.Cut<Swift.String> {
+        let scenes = try scenes
         let (format, tempo) = (format, tempo)
-        let parts = scenes.layers.indices.map { index in
-            let laid = scenes.layers[index]
-            let stage = Montage.Stage(look: look, format: format, tempo: tempo, scenes: scenes, index: Ordinal(UInt(index)))
+        let parts = scenes.stages(look: look, format: format, tempo: tempo).map { stage in
+            let laid = stage.layer
             let drawing = Film::Film.Cut<Swift.String>.Drawing(laid.content.name) { () throws(Typesetting.Error) in
                 let drawing = try laid.content.drawing(on: stage)
                 return { frame in staging(drawing(stage.moment(frame.position))) }

@@ -14,9 +14,8 @@ extension Montage.Layers {
         public static func buildArray(_ parts: [Montage.Layers<House>]) -> Montage.Layers<House> { joined(parts) }
 
         static func joined(_ parts: [Montage.Layers<House>]) -> Montage.Layers<House> {
-            var joined = Montage.Layers<House>()
-            joined.layers.reserveCapacity(parts.reduce(0) { $0 + $1.layers.count })
-            for part in parts {
+            guard var joined = parts.first else { return Montage.Layers() }
+            for part in parts.dropFirst() {
                 joined.layers.append(contentsOf: part.layers)
             }
             return joined

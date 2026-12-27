@@ -1,34 +1,45 @@
 public import Motion
-import Product_Macro
 
 extension Montage {
-    @Memberwise
     public struct Stage<House: Montage.House>: Sendable {
         public var look: House.Look
         public var format: Motion.Format
         public var tempo: Tempo
 
-        public var scenes: Montage.Edit<House>
+        public let scenes: Montage.Edit<House>
 
-        public var index: Ordinal
+        public private(set) var index: Ordinal
+
+        public private(set) var layer: Timeline.Layer<any Montage.Scene<House>>
     }
 }
 
 extension Montage.Stage {
-    public var layer: Timeline.Layer<any Montage.Scene<House>> { scenes.layers[Int(bitPattern: index)] }
+    public init(
+        look: House.Look,
+        format: Motion.Format,
+        tempo: Tempo,
+        scenes: Montage.Edit<House>,
+        index: Ordinal
+    ) throws(Montage.Error) {
+        guard let layer = scenes.scene(at: index) else { throw .index }
+        self.init(look: look, format: format, tempo: tempo, scenes: scenes, index: index, layer: layer)
+    }
+}
 
+extension Montage.Stage {
     public var scene: any Montage.Scene<House> { layer.content }
 
     public var rate: Rate { format.rate }
 
-    public var start: Ordinal { Self.ordinal(rate.index(at: layer.lifetime.lowerBound)) }
+    public var start: Integer { rate.index(at: layer.lifetime.lowerBound) }
 
     public func moment(_ frame: Ordinal) -> Timeline.Stack<any Montage.Scene<House>>.Moment {
-        Timeline.Stack.Moment(content: scene, age: rate.centre(of: Integer(Int(bitPattern: frame))), lifetime: layer.lifetime)
+        Timeline.Stack.Moment(content: scene, age: rate.centre(of: Integer(UInt(bitPattern: Int(bitPattern: frame)))), lifetime: layer.lifetime)
     }
 
-    public func frame<Content>(of moment: Timeline.Stack<Content>.Moment) -> Ordinal {
-        Self.ordinal(rate.index(at: moment.lifetime.lowerBound + moment.age))
+    public func frame<Content>(of moment: Timeline.Stack<Content>.Moment) -> Integer {
+        rate.index(at: moment.lifetime.lowerBound + moment.age)
     }
 
     public func instant<Content>(of moment: Timeline.Stack<Content>.Moment) -> Rational {
@@ -40,14 +51,11 @@ extension Montage.Stage {
     }
 
     public var handed: House.Handing? {
-        guard index > .zero else { return nil }
+        let index = index.predecessor.saturating()
+        guard self.index > .zero, let layer = scenes.scene(at: index) else { return nil }
         var before = self
-        before.index = index.predecessor.saturating()
+        before.index = index
+        before.layer = layer
         return before.scene.handing(on: before)
-    }
-
-    static func ordinal(_ index: Integer) -> Ordinal {
-        guard let index = index.exactly(UInt.self) else { preconditionFailure("a scene starts at or after its film's first frame") }
-        return Ordinal(index)
     }
 }

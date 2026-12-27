@@ -65,25 +65,27 @@
         }
 
         @Test
-        func `Montage film and stage calls`() {
+        func `Montage film and stage calls`() throws {
             let film = Counted.Film()
-            let scenes = film.scenes
-            let stage = film.stage(Ordinal(UInt(1)), of: scenes, look: "ink")
+            let scenes = try film.scenes
+            let stage = try film.stage(Ordinal(UInt(1)), of: scenes, look: "ink")
             let moment = stage.moment(Ordinal(UInt(2)))
             let format = film.format
             let tempo = film.tempo
             let one: Rational = 1
-            Self.record("Montage.Film.cues(look:)", expected: 335) { Benchmark.consume(film.cues(look: "ink")) }
-            Self.record("Montage.Film.cut(look:over:staging:)", expected: 666) { Benchmark.consume(film.cut(look: "ink")) }
+            Self.record("Montage.Film.cues(look:)", expected: 335) { do throws(Montage.Error) { Benchmark.consume(try film.cues(look: "ink")) } catch { Benchmark.consume(error) } }
+            Self.record("Montage.Film.cut(look:over:staging:)", expected: 666) { do throws(Montage.Error) { Benchmark.consume(try film.cut(look: "ink")) } catch { Benchmark.consume(error) } }
             Self.record("Montage.Film.layers", expected: 0) { Benchmark.consume(film.layers) }
-            Self.record("Montage.Film.scenes", expected: 311) { Benchmark.consume(film.scenes) }
+            Self.record("Montage.Film.scenes", expected: 311) { do throws(Montage.Error) { Benchmark.consume(try film.scenes) } catch { Benchmark.consume(error) } }
             Self.record("Montage.Film.stage(_:of:look:)", expected: 11) {
-                Benchmark.consume(film.stage(Ordinal(UInt(0)), of: scenes, look: "ink"))
+                do throws(Montage.Error) { Benchmark.consume(try film.stage(Ordinal(UInt(0)), of: scenes, look: "ink")) } catch { Benchmark.consume(error) }
             }
             Self.record("Montage.Stage.init(look:format:tempo:scenes:index:)", expected: 0) {
-                Benchmark.consume(
-                    Montage.Stage<Counted.House>(look: "ink", format: format, tempo: tempo, scenes: scenes, index: Ordinal(UInt(0)))
-                )
+                do throws(Montage.Error) {
+                    Benchmark.consume(
+                        try Montage.Stage<Counted.House>(look: "ink", format: format, tempo: tempo, scenes: scenes, index: Ordinal(UInt(0)))
+                    )
+                } catch { Benchmark.consume(error) }
             }
             Self.record("Montage.Stage.layer", expected: 0) { Benchmark.consume(stage.layer) }
             Self.record("Montage.Stage.scene", expected: 0) { Benchmark.consume(stage.scene) }
@@ -95,17 +97,18 @@
             Self.record("Montage.Stage.instant(of:)", expected: 36) { Benchmark.consume(stage.instant(of: moment)) }
             Self.record("Montage.Stage.second(_:)", expected: 44) { Benchmark.consume(stage.second(one)) }
             Self.record("Montage.Edit.init(_:tempo:rate:)", expected: 311) {
-                Benchmark.consume(Montage.Edit(film.body, tempo: tempo, rate: format.rate))
+                do throws(Montage.Error) { Benchmark.consume(try Montage.Edit(film.body, tempo: tempo, rate: format.rate)) } catch { Benchmark.consume(error) }
             }
             Self.record("Montage.Edit.layers", expected: 0) { Benchmark.consume(scenes.layers) }
             Self.record("Montage.Edit.span", expected: 5) { Benchmark.consume(scenes.span) }
+            Self.record("Montage.Edit.scene(at:)", expected: 0) { Benchmark.consume(scenes.scene(at: Ordinal(UInt(1)))) }
             Self.record("Montage.Edit.scene(named:)", expected: 2) { Benchmark.consume(scenes.scene(named: "b")) }
         }
 
         @Test
-        func `Montage scene calls`() {
+        func `Montage scene calls`() throws {
             let film = Counted.Film()
-            let stage = film.stage(Ordinal(UInt(1)), of: film.scenes, look: "ink")
+            let stage = try film.stage(Ordinal(UInt(1)), of: film.scenes, look: "ink")
             let scene = Counted.Scene(name: "a", beats: 1)
             let changed = scene.named("x")
             let one: Rational = 1
@@ -129,7 +132,7 @@
             Self.record("Montage.Changed.handing(on:)", expected: 0) { Benchmark.consume(changed.handing(on: stage)) }
             Self.record("Montage.Changed.proof", expected: 0) { Benchmark.consume(changed.proof) }
             Self.record("Montage.Changed.tempo", expected: 0) { Benchmark.consume(changed.tempo) }
-            Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Counted.tempo(120))) }
+            Self.record("Montage.Script.laid(on:)", expected: 61) { do throws(Montage.Error) { Benchmark.consume(try script.laid(on: Counted.tempo(120))) } catch { Benchmark.consume(error) } }
             Self.record("Montage.Scenes.init()", expected: 0) { Benchmark.consume(Montage.Scenes<Counted.House>()) }
             Self.record("Montage.Scenes.init(_: some Montage.Scene<House>)", expected: 2) {
                 Benchmark.consume(Montage.Scenes<Counted.House>(scene))

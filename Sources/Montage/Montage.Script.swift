@@ -7,23 +7,19 @@ extension Montage {
 }
 
 extension Montage.Script {
-    public func laid(on tempo: Tempo) -> Timeline.Stack<any Montage.Scene<House>> {
-        var cuts: [Rational] = [.zero]
+    public func laid(on tempo: Tempo) throws(Montage.Error) -> Timeline.Stack<any Montage.Scene<House>> {
+        let scenes = scenes
+        var layers: [Timeline.Layer<any Montage.Scene<House>>] = []
+        layers.reserveCapacity(scenes.count)
         var beat = Rational.zero
+        var start = Rational.zero
         for scene in scenes {
             beat += scene.beats
-            cuts.append(tempo.instant(at: beat))
+            let end = tempo.instant(at: beat)
+            guard start <= end else { throw .beats }
+            layers.append(Timeline.Layer(scene, over: start..<end))
+            start = end
         }
-        let series: Timeline.Series
-        do throws(Timeline.Series.Error) {
-            series = try Timeline.Series(ordered: cuts)
-        } catch {
-            preconditionFailure("a scene lasts no fewer than no beats")
-        }
-        do throws(Timeline.Stack<any Montage.Scene<House>>.Error) {
-            return try Timeline.Stack.sequence(scenes, cuts: series)
-        } catch {
-            preconditionFailure("a script has one cut more than it has scenes")
-        }
+        return Timeline.Stack(layers)
     }
 }
