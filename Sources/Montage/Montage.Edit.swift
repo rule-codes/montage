@@ -21,7 +21,7 @@ extension Montage.Edit {
 
     public func scene(at index: Ordinal) -> Timeline.Layer<any Montage.Scene<House>>? {
         let layers = stack.layers
-        guard let index = Int(exactly: index), layers.indices.contains(index) else { return nil }
+        guard let index = Int(exactly: index), index >= 0, index < layers.count else { return nil }
         return layers[index]
     }
 
