@@ -8,6 +8,14 @@
 
     extension Allocations {
         enum Counted {
+            static func tempo(_ beats: Integer) -> Tempo {
+                do throws(Rate.Error) {
+                    return try Tempo(minute: beats)
+                } catch {
+                    preconditionFailure("The tests state a tempo above zero")
+                }
+            }
+
             enum House: Montage.House {
                 typealias Look = Swift.String
                 typealias Handing = Swift.String
@@ -21,7 +29,7 @@
 
                 var name: Swift.String
                 var beats: Rational
-                var tempo = Tempo.minute(120)
+                var tempo = Counted.tempo(120)
 
                 func drawing(on stage: Montage.Stage<House>) throws(Typesetting.Error) -> @Sendable (Moment) -> Picture {
                     { _ in [] }
@@ -47,7 +55,7 @@
 
             struct Film: Montage.Film {
                 var format: Motion.Format { Motion.Format(width: 4, height: 4, rate: .thirty) }
-                var tempo: Tempo { Tempo.minute(128) }
+                var tempo: Tempo { Counted.tempo(128) }
 
                 var body: some Montage.Script<House> {
                     Scene(name: "a", beats: 1)
@@ -121,7 +129,7 @@
             Self.record("Montage.Changed.handing(on:)", expected: 0) { Benchmark.consume(changed.handing(on: stage)) }
             Self.record("Montage.Changed.proof", expected: 0) { Benchmark.consume(changed.proof) }
             Self.record("Montage.Changed.tempo", expected: 0) { Benchmark.consume(changed.tempo) }
-            Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Tempo.minute(120))) }
+            Self.record("Montage.Script.laid(on:)", expected: 61) { Benchmark.consume(script.laid(on: Counted.tempo(120))) }
             Self.record("Montage.Scenes.init()", expected: 0) { Benchmark.consume(Montage.Scenes<Counted.House>()) }
             Self.record("Montage.Scenes.init(_: some Montage.Scene<House>)", expected: 2) {
                 Benchmark.consume(Montage.Scenes<Counted.House>(scene))
