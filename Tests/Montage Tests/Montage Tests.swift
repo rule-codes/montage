@@ -257,7 +257,7 @@ struct `Montage Tests` {
         cues[2].pan = 1
         try bus.lay(cues, sounding: Self.click)
         let laid = bus.signal()
-        let (left, right) = (laid.channel(0), laid.channel(1))
+        let (left, right) = try (laid.channel(0), laid.channel(1))
         #expect(left.count == 84)
         #expect(abs(left[0] - 1) < 1e-6 && abs(right[0] - 1) < 1e-6)
         #expect(abs(left[14] - 0.5) < 1e-6 && abs(right[14] - 0.5) < 1e-6)
