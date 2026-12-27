@@ -122,6 +122,21 @@ struct `Montage Tests` {
     }
 
     @Test
+    func `a scene of fewer than no beats stops the script`() async {
+        await #expect(processExitsWith: .failure) {
+            struct Back: Montage.Film {
+                var format: Motion.Format { Motion.Format(width: 4, height: 4, rate: .thirty) }
+                var tempo: Tempo { Tempo.minute(120) }
+                var body: some Montage.Script<House> {
+                    Bar(name: "a", beats: 1)
+                    Bar(name: "back", beats: -1)
+                }
+            }
+            _ = Back().scenes
+        }
+    }
+
+    @Test
     func `a scene draws each of its frames on the film's frame, at the frame's centre in its own time`() throws {
         let reel = Show().cut(look: "ink").reel
         let faster = Self.ratio(128, 120)

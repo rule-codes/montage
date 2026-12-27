@@ -14,10 +14,16 @@ extension Montage.Script {
             beat += scene.beats
             cuts.append(tempo.instant(at: beat))
         }
-        do throws(Timeline.Stack<any Montage.Scene<House>>.Error) {
-            return try Timeline.Stack.sequence(scenes, cuts: Timeline.Series(ordered: cuts))
+        let series: Timeline.Series
+        do throws(Timeline.Series.Error) {
+            series = try Timeline.Series(ordered: cuts)
         } catch {
             preconditionFailure("a scene lasts no fewer than no beats")
+        }
+        do throws(Timeline.Stack<any Montage.Scene<House>>.Error) {
+            return try Timeline.Stack.sequence(scenes, cuts: series)
+        } catch {
+            preconditionFailure("a script has one cut more than it has scenes")
         }
     }
 }
