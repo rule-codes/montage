@@ -424,4 +424,16 @@ extension `Montage Tests` {
         }
         #expect(try Twice().cut(look: "ink").proofs.parts["a"] == .overview(of: [0]))
     }
+
+    @Test
+    func `the film keeps the laws of a script, an edit, a scene and a layer`() throws {
+        let tempo = Tempo.minute(128)
+        let film = Show()
+        #expect(try Montage.Laws.laid(film.body, on: tempo))
+        #expect(try Montage.Laws.edits(film))
+        let bar = Bar(name: "a", beats: 1)
+        #expect(try Montage.Laws.redraws(bar, on: Self.stage(0), at: 3))
+        #expect(try Montage.Laws.redraws(Over(from: "b"), look: "ink", over: film.scenes, tempo: tempo, format: film.format, at: .zero))
+        #expect(try Montage.Laws.redraws(Over(from: "none"), look: "ink", over: film.scenes, tempo: tempo, format: film.format, at: .zero))
+    }
 }
